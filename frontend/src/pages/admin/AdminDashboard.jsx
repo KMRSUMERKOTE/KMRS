@@ -13,11 +13,19 @@ export default function AdminDashboard() {
   const unread = data.unreadEnquiries || 0;
   const galleryPct = Math.min(100, Math.round(((data.photos || 0) / GALLERY_TARGET) * 100));
 
+  // Homepage event banner: what is live right now, and for how long.
+  const live = data.liveHeroEvent;
+  const daysLeft = live ? Math.max(1, Math.ceil((Date.parse(live.endDate) - Date.now()) / 86400000)) : 0;
+  const bannerNote = live
+    ? `Live now: ${live.title} (${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left)`
+    : 'No event running. Default slides are showing.';
+
   const cards = [
     { label: 'Teachers', value: data.teachers, to: '/admin/teachers' },
     { label: 'Published results', value: data.results, to: '/admin/results' },
     { label: 'Marks lists', value: data.classResults ?? 0, to: '/admin/marks-lists' },
     { label: 'Question bank papers', value: data.questionBanks ?? 0, to: '/admin/question-bank' },
+    { label: 'Homepage event banners', value: data.heroEvents ?? 0, to: '/admin/hero-events', note: bannerNote, highlight: Boolean(live) },
     { label: 'Gallery photos', value: data.photos, to: '/admin/gallery', progress: galleryPct, note: `Target: about ${GALLERY_TARGET}` },
     { label: 'Facilities', value: data.facilities ?? 0, to: '/admin/facilities' },
     { label: 'Our Achievers', value: data.achievers ?? 0, to: '/admin/achievers' },
@@ -28,6 +36,7 @@ export default function AdminDashboard() {
 
   const quick = [
     { to: '/admin/notices', label: 'Publish a notice' },
+    { to: '/admin/hero-events', label: 'Create a homepage event banner' },
     { to: '/admin/marks-lists', label: 'Publish a marks list' },
     { to: '/admin/question-bank', label: 'Upload a question paper' },
     { to: '/admin/gallery', label: 'Upload photographs' },
@@ -86,7 +95,7 @@ export default function AdminDashboard() {
                 <div className="h-full rounded-full bg-ochre-500" style={{ width: `${c.progress}%` }} />
               </div>
             )}
-            {c.note && <p className={`mt-1 text-sm ${c.highlight ? 'font-semibold text-ochre-700' : 'text-slate-600'}`}>{c.note}</p>}
+            {c.note && <p className={`mt-1 break-words text-sm ${c.highlight ? 'font-semibold text-ochre-700' : 'text-slate-600'}`}>{c.note}</p>}
             <Link to={c.to} className="btn-outline mt-3" aria-label={`Manage ${c.label.toLowerCase()}`}>Manage</Link>
           </li>
         ))}

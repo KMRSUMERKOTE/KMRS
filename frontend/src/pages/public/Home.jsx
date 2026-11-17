@@ -28,7 +28,7 @@ const heroAlts = [
   'Computer laboratory at Kalinga Model Residential School, Umarkot',
 ];
 
-const slides = [
+const baseSlides = [
   {
     id: 'welcome',
     title: school.tagline,
@@ -52,6 +52,15 @@ const slides = [
   },
 ];
 
+// Default slides, shown whenever no homepage event banner is live.
+// Every slide (default or event) has the same shape: label, title, text, image, imageAlt, cta, alt.
+const defaultSlides = baseSlides.map((s, i) => ({
+  ...s,
+  label: school.category,
+  image: heroImages.length ? heroImages[i % heroImages.length] : null,
+  imageAlt: heroAlts[i % heroAlts.length],
+}));
+
 const quickLinks = [
   { to: '/admissions', title: 'Admissions', text: 'Class VI entry and KMRSST' },
   { to: '/academics', title: 'Academics', text: 'Classes and subjects' },
@@ -74,14 +83,26 @@ function useReducedMotion() {
   return reduced;
 }
 
-function HeroSlider() {
+// Shown for the brief moment while the server says whether an event banner is live, so the page never flashes
+// the wrong slides. Same height as the real hero, so nothing jumps.
+function HeroPlaceholder() {
+  return (
+    <section className="relative overflow-hidden bg-forest-900" aria-busy="true" aria-label="Loading">
+      <div className="min-h-[460px] bg-gradient-to-br from-forest-900 via-forest-800 to-forest-700 sm:min-h-[540px] lg:min-h-[600px]" />
+      <div className="motif-strip" aria-hidden="true" />
+    </section>
+  );
+}
+
+function HeroSlider({ slides }) {
   const [index, setIndex] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
   const [hovering, setHovering] = useState(false);
   const reduced = useReducedMotion();
 
   const count = slides.length;
-  const playing = !userPaused && !hovering && !reduced;
+  const multiple = count > 1;
+  const playing = multiple && !userPaused && !hovering && !reduced;
 
   const go = useCallback((i) => setIndex((i + count) % count), [count]);
 
@@ -126,7 +147,7 @@ function HeroSlider() {
       <div className="relative min-h-[460px] sm:min-h-[540px] lg:min-h-[600px]">
         {slides.map((s, i) => {
           const active = i === index;
-          const img = heroImages.length ? heroImages[i % heroImages.length] : null;
+          const img = s.image;
           return (
             <div
               key={s.id}
@@ -145,7 +166,7 @@ function HeroSlider() {
                 >
                   <img
                     src={img}
-                    alt={heroAlts[i % heroAlts.length]}
+                    alt={s.imageAlt}
                     fetchPriority={i === 0 ? 'high' : undefined}
                     loading={i === 0 ? 'eager' : 'lazy'}
                     className={`h-full w-full object-cover transition-transform duration-[8000ms] ease-out motion-reduce:transition-none ${
@@ -156,39 +177,62 @@ function HeroSlider() {
               ) : (
                 <div className="absolute inset-0 bg-gradient-to-br from-forest-900 via-forest-800 to-forest-700" />
               )}
-              <div className="absolute inset-0 bg-gradient-to-r from-forest-900/95 via-forest-900/75 to-forest-900/30" />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 opacity-[0.06]"
-                style={{ backgroundImage: 'repeating-linear-gradient(transparent, transparent 35px, #fff 35px, #fff 36px)' }}
-              />
+              {s.isEvent ? (
+                /* Event photographs stay bright: only a soft shade at the bottom and left edge, behind the text. */
+                <>
+                  <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-900/15 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-forest-900/35 via-transparent to-transparent" />
+                </>
+              ) : (
+                <>
+                  <div className="absolute inset-0 bg-gradient-to-r from-forest-900/95 via-forest-900/75 to-forest-900/30" />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 opacity-[0.06]"
+                    style={{ backgroundImage: 'repeating-linear-gradient(transparent, transparent 35px, #fff 35px, #fff 36px)' }}
+                  />
+                </>
+              )}
 
-              <div className="container-page relative flex h-full min-h-[460px] items-center py-16 sm:min-h-[540px] lg:min-h-[600px]">
+              <div
+                className={`container-page relative flex h-full min-h-[460px] sm:min-h-[540px] lg:min-h-[600px] ${
+                  s.isEvent ? 'items-end pb-24 pt-16 sm:pb-28' : 'items-center py-16'
+                }`}
+              >
                 <div
                   className="max-w-2xl transition-transform duration-300 ease-out motion-reduce:transform-none"
-                  style={{ transform: 'translate3d(var(--tx, 0px), var(--ty, 0px), 0)' }}
+                  style={{
+                    transform: 'translate3d(var(--tx, 0px), var(--ty, 0px), 0)',
+                    ...(s.isEvent ? { textShadow: '0 2px 14px rgba(0, 0, 0, 0.6)' } : {}),
+                  }}
                 >
                   <p className="mb-4 inline-block border-l-4 border-ochre-500 pl-3 text-sm font-semibold text-ochre-300">
-                    {school.category}
+                    {s.label}
                   </p>
                   {/* h2 (not h1): the page's single H1 is the school name, placed above the slider in Home() */}
                   <h2 className="font-serif text-4xl font-bold leading-tight !text-white sm:text-5xl lg:text-6xl">
                     {s.title}
                   </h2>
-                  <p className="mt-5 max-w-xl text-lg text-forest-100">{s.text}</p>
-                  <div className="mt-8 flex flex-wrap gap-3">
-                    <Link to={s.cta.to} className="btn-accent" tabIndex={active ? 0 : -1}>
-                      {s.cta.label}
-                    </Link>
-                    <Link
-                      to={s.alt.to}
-                      className="btn border-2 border-white/60 text-white hover:bg-white/10"
-                      tabIndex={active ? 0 : -1}
-                    >
-                      {s.alt.label}
-                    </Link>
-                  </div>
-                  {i === 0 && (
+                  {s.text && <p className="mt-5 max-w-xl text-lg text-forest-100">{s.text}</p>}
+                  {(s.cta || s.alt) && (
+                    <div className="mt-8 flex flex-wrap gap-3">
+                      {s.cta && (
+                        <Link to={s.cta.to} className="btn-accent" tabIndex={active ? 0 : -1}>
+                          {s.cta.label}
+                        </Link>
+                      )}
+                      {s.alt && (
+                        <Link
+                          to={s.alt.to}
+                          className="btn border-2 border-white/60 text-white hover:bg-white/10"
+                          tabIndex={active ? 0 : -1}
+                        >
+                          {s.alt.label}
+                        </Link>
+                      )}
+                    </div>
+                  )}
+                  {s.id === 'welcome' && (
                     <p className="mt-6 text-sm text-forest-200">
                       CBSE Affiliation No. {school.affiliationNo} · Established {school.established}
                     </p>
@@ -200,57 +244,60 @@ function HeroSlider() {
         })}
       </div>
 
-      {/* Controls */}
-      <div className="absolute inset-x-0 bottom-0 z-20">
-        <div className="container-page flex items-center gap-4 pb-6">
-          <ol className="flex flex-1 gap-2" aria-label="Choose slide">
-            {slides.map((s, i) => (
-              <li key={s.id} className="max-w-[88px] flex-1">
-                <button
-                  type="button"
-                  onClick={() => go(i)}
-                  aria-label={`Go to slide ${i + 1}: ${s.title}`}
-                  aria-current={i === index}
-                  className="group block h-6 w-full focus:outline-none"
-                >
-                  <span className="relative block h-1 w-full overflow-hidden rounded-full bg-white/30 group-focus-visible:ring-2 group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-forest-900">
-                    {i < index && <span className="absolute inset-0 bg-white" />}
-                    {i === index && (
-                      <span
-                        key={`${index}-${playing}`}
-                        className="absolute inset-0 origin-left bg-ochre-400"
-                        style={
-                          playing
-                            ? { animation: `kmrs-progress ${SLIDE_MS}ms linear forwards` }
-                            : { transform: 'scaleX(1)' }
-                        }
-                      />
-                    )}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
+      {/* Controls (hidden when there is only one slide) */}
+      {multiple && (
+        <div className="absolute inset-x-0 bottom-0 z-20">
+          <div className="container-page flex items-center gap-4 pb-6">
+            <ol className="flex flex-1 gap-2" aria-label="Choose slide">
+              {slides.map((s, i) => (
+                <li key={s.id} className="max-w-[88px] flex-1">
+                  <button
+                    type="button"
+                    onClick={() => go(i)}
+                    aria-label={`Go to slide ${i + 1}: ${s.title}`}
+                    aria-current={i === index}
+                    className="group block h-6 w-full focus:outline-none"
+                  >
+                    <span className="relative block h-1 w-full overflow-hidden rounded-full bg-white/30 group-focus-visible:ring-2 group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-forest-900">
+                      {i < index && <span className="absolute inset-0 bg-white" />}
+                      {i === index && (
+                        <span
+                          key={`${index}-${playing}`}
+                          className="absolute inset-0 origin-left bg-ochre-400"
+                          style={
+                            playing
+                              ? { animation: `kmrs-progress ${SLIDE_MS}ms linear forwards` }
+                              : { transform: 'scaleX(1)' }
+                          }
+                        />
+                      )}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
 
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={() => go(index - 1)} aria-label="Previous slide" className={`${ctrl} text-lg`}>
-              <span aria-hidden="true">‹</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setUserPaused((p) => !p)}
-              aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}
-              className={`${ctrl} text-xs`}
-            >
-              <span aria-hidden="true">{userPaused ? '▶' : '❚❚'}</span>
-            </button>
-            <button type="button" onClick={() => go(index + 1)} aria-label="Next slide" className={`${ctrl} text-lg`}>
-              <span aria-hidden="true">›</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => go(index - 1)} aria-label="Previous slide" className={`${ctrl} text-lg`}>
+                <span aria-hidden="true">‹</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setUserPaused((p) => !p)}
+                aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}
+                className={`${ctrl} text-xs`}
+              >
+                <span aria-hidden="true">{userPaused ? '▶' : '❚❚'}</span>
+              </button>
+              <button type="button" onClick={() => go(index + 1)} aria-label="Next slide" className={`${ctrl} text-lg`}>
+                <span aria-hidden="true">›</span>
+              </button>
+            </div>
           </div>
+          <div className="motif-strip" aria-hidden="true" />
         </div>
-        <div className="motif-strip" aria-hidden="true" />
-      </div>
+      )}
+      {!multiple && <div className="motif-strip absolute inset-x-0 bottom-0 z-20" aria-hidden="true" />}
 
       <p className="sr-only" aria-live={playing ? 'off' : 'polite'}>
         Slide {index + 1} of {count}: {slides[index].title}
@@ -278,6 +325,8 @@ export default function Home() {
   const notices = useFetch('/notices', { limit: 4 });
   const gallery = useFetch('/gallery', { limit: 6 });
   const facilitiesData = useFetch('/facilities', { limit: 6 });
+  // The homepage event banner that is live today, if any. If the request fails, the default slides are shown.
+  const hero = useFetch('/hero-events/live');
   // Backup used only when the server cannot be reached; an empty list from the server stays empty.
   const fallbackFacilities = staticFacilities
     .filter((f) => f.status === 'confirmed')
@@ -285,11 +334,27 @@ export default function Home() {
     .map((f) => ({ _id: f.id, title: f.title, description: f.description }));
   const shownFacilities = facilitiesData.error ? fallbackFacilities : facilitiesData.data?.facilities || [];
 
+  const event = hero.data?.event;
+  const heroSlides = event?.slides?.length
+    ? event.slides.map((s) => ({
+        id: s._id,
+        label: event.badge || event.title,
+        title: s.heading,
+        text: s.text,
+        image: s.url || s.imageUrl,
+        imageAlt: s.alt || s.heading,
+        // Only photographs that were also added to the gallery get a button.
+        cta: s.inGallery ? { to: '/gallery', label: 'See all photos' } : null,
+        alt: null,
+        isEvent: true,
+      }))
+    : defaultSlides;
+
   return (
     <>
       {/* The page's single H1 (visually hidden so the design is unchanged). */}
       <h1 className="sr-only">Kalinga Model Residential School, Umarkot, Nabarangpur, Odisha</h1>
-      <HeroSlider />
+      {hero.loading ? <HeroPlaceholder /> : <HeroSlider key={event?._id || 'default'} slides={heroSlides} />}
 
       {/* Quick links: raised cards overlapping the hero */}
       <nav aria-label="Quick links" className="relative z-30 -mt-1">

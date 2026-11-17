@@ -23,6 +23,7 @@ import staffRoutes from './routes/staff.js';
 import achieversRoutes from './routes/achievers.js';
 import facilityRoutes from './routes/facilities.js';
 import questionBankRoutes from './routes/questionBank.js';
+import heroEventRoutes from './routes/heroEvents.js';
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -139,6 +140,7 @@ app.use('/api/staff', staffRoutes);
 app.use('/api/achievers', achieversRoutes);
 app.use('/api/facilities', facilityRoutes);
 app.use('/api/question-bank', questionBankRoutes);
+app.use('/api/hero-events', heroEventRoutes);
 
 // API 404 and error handling.
 app.use('/api', notFound);

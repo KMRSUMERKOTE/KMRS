@@ -8,6 +8,7 @@ const links = [
   { to: '/admin/results', label: 'Results' },
   { to: '/admin/marks-lists', label: 'Marks Lists' },
   { to: '/admin/question-bank', label: 'Question Bank' },
+  { to: '/admin/hero-events', label: 'Homepage Banners' },
   { to: '/admin/gallery', label: 'Photo Gallery' },
   { to: '/admin/facilities', label: 'Facilities' },
   { to: '/admin/achievers', label: 'Our Achievers' },

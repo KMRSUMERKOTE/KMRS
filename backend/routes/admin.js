@@ -3,6 +3,7 @@ import User from '../models/User.js';
 import Result from '../models/Result.js';
 import ClassResult from '../models/ClassResult.js';
 import QuestionBank from '../models/QuestionBank.js';
+import HeroEvent from '../models/HeroEvent.js';
 import Photo from '../models/Photo.js';
 import Notice from '../models/Notice.js';
 import Disclosure from '../models/Disclosure.js';
@@ -19,11 +20,14 @@ router.get(
   authenticate,
   requireRole('admin'),
   asyncHandler(async (req, res) => {
+    const now = new Date();
     const [
       teachers,
       results,
       classResults,
       questionBanks,
+      heroEvents,
+      liveHeroEvent,
       photos,
       notices,
       disclosures,
@@ -36,6 +40,10 @@ router.get(
       Result.countDocuments(),
       ClassResult.countDocuments(),
       QuestionBank.countDocuments(),
+      HeroEvent.countDocuments(),
+      HeroEvent.findOne({ status: 'published', startDate: { $lte: now }, endDate: { $gte: now } })
+        .sort({ startDate: -1 })
+        .select('title endDate'),
       Photo.countDocuments(),
       Notice.countDocuments(),
       Disclosure.countDocuments(),
@@ -49,6 +57,8 @@ router.get(
       results,
       classResults,
       questionBanks,
+      heroEvents,
+      liveHeroEvent: liveHeroEvent ? { title: liveHeroEvent.title, endDate: liveHeroEvent.endDate } : null,
       photos,
       notices,
       disclosures,

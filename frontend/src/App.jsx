@@ -42,6 +42,7 @@ import AdminAcademics from './pages/admin/AdminAcademics';
 import AdminResults from './pages/admin/AdminResults';
 import AdminClassResults from './pages/admin/AdminClassResults';
 import AdminQuestionBank from './pages/admin/AdminQuestionBank';
+import AdminHeroEvents from './pages/admin/AdminHeroEvents';
 import AdminGallery from './pages/admin/AdminGallery';
 import AdminFacilities from './pages/admin/AdminFacilities';
 import AdminAchievers from './pages/admin/AdminAchievers';
@@ -95,6 +96,7 @@ export default function App() {
               <Route path="results" element={<AdminResults />} />
               <Route path="marks-lists" element={<AdminClassResults />} />
               <Route path="question-bank" element={<AdminQuestionBank />} />
+              <Route path="hero-events" element={<AdminHeroEvents />} />
               <Route path="gallery" element={<AdminGallery />} />
               <Route path="facilities" element={<AdminFacilities />} />
               <Route path="achievers" element={<AdminAchievers />} />
