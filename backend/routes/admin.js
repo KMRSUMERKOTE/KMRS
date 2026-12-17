@@ -10,6 +10,7 @@ import Disclosure from '../models/Disclosure.js';
 import Enquiry from '../models/Enquiry.js';
 import Achiever from '../models/Achiever.js';
 import Facility from '../models/Facility.js';
+import TransferCertificate from '../models/TransferCertificate.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { asyncHandler } from '../utils/helpers.js';
 
@@ -35,6 +36,7 @@ router.get(
       unreadEnquiries,
       achievers,
       facilities,
+      transferCertificates,
     ] = await Promise.all([
       User.countDocuments({ role: 'teacher' }),
       Result.countDocuments(),
@@ -51,6 +53,7 @@ router.get(
       Enquiry.countDocuments({ read: false }),
       Achiever.countDocuments(),
       Facility.countDocuments(),
+      TransferCertificate.countDocuments(),
     ]);
     res.json({
       teachers,
@@ -66,6 +69,7 @@ router.get(
       unreadEnquiries,
       achievers,
       facilities,
+      transferCertificates,
     });
   })
 );

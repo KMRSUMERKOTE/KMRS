@@ -16,6 +16,7 @@ const links = [
   { to: '/admin/notices', label: 'Notices' },
   { to: '/admin/disclosures', label: 'Public Disclosure' },
   { to: '/admin/enquiries', label: 'Enquiries' },
+  { to: '/admin/transfer-certificates', label: 'Transfer Certificates' },
 ];
 
 export default function AdminLayout() {

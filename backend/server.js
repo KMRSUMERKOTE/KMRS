@@ -24,6 +24,7 @@ import achieversRoutes from './routes/achievers.js';
 import facilityRoutes from './routes/facilities.js';
 import questionBankRoutes from './routes/questionBank.js';
 import heroEventRoutes from './routes/heroEvents.js';
+import transferCertificateRoutes from './routes/transferCertificates.js';
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -141,6 +142,7 @@ app.use('/api/achievers', achieversRoutes);
 app.use('/api/facilities', facilityRoutes);
 app.use('/api/question-bank', questionBankRoutes);
 app.use('/api/hero-events', heroEventRoutes);
+app.use('/api/transfer-certificates', transferCertificateRoutes);
 
 // API 404 and error handling.
 app.use('/api', notFound);

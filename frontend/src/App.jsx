@@ -50,6 +50,7 @@ import AdminActivities from './pages/admin/AdminActivities';
 import AdminNotices from './pages/admin/AdminNotices';
 import AdminDisclosures from './pages/admin/AdminDisclosures';
 import AdminEnquiries from './pages/admin/AdminEnquiries';
+import AdminTransferCertificates from './pages/admin/AdminTransferCertificates';
 
 export default function App() {
   return (
@@ -104,6 +105,7 @@ export default function App() {
               <Route path="notices" element={<AdminNotices />} />
               <Route path="disclosures" element={<AdminDisclosures />} />
               <Route path="enquiries" element={<AdminEnquiries />} />
+              <Route path="transfer-certificates" element={<AdminTransferCertificates />} /> 
             </Route>
           </Route>
 

@@ -2,6 +2,7 @@
 
 export const school = {
   name: 'Kalinga Model Residential School',
+  logo: '/images/KMRS-logo.png',
   // fullName follows the official records (CBSE / Government of Odisha) and is used on the Public Disclosure page.
   fullName: 'Kalinga Model Residential School, Umarkot, Nabarangpur',
   shortName: 'KMRS Umarkot',
