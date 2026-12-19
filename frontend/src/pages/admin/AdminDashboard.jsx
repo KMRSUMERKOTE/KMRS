@@ -31,8 +31,8 @@ export default function AdminDashboard() {
     { label: 'Our Achievers', value: data.achievers ?? 0, to: '/admin/achievers' },
     { label: 'Notices', value: data.notices, to: '/admin/notices' },
     { label: 'Disclosure documents', value: data.disclosures, to: '/admin/disclosures' },
-    { label: 'Enquiries', value: data.enquiries, to: '/admin/enquiries', note: `${unread} unread`, highlight: unread > 0 },
     { label: 'Transfer certificates', value: data.transferCertificates ?? 0, to: '/admin/transfer-certificates' },
+    { label: 'Enquiries', value: data.enquiries, to: '/admin/enquiries', note: `${unread} unread`, highlight: unread > 0 },
   ];
 
   const quick = [
@@ -44,8 +44,8 @@ export default function AdminDashboard() {
     { to: '/admin/facilities', label: 'Manage facilities' },
     { to: '/admin/achievers', label: 'Add an achiever' },
     { to: '/admin/disclosures', label: 'Add disclosure document' },
-    { to: '/', label: 'View public website' },
     { to: '/admin/transfer-certificates', label: 'Issue a transfer certificate' },
+    { to: '/', label: 'View public website' },
   ];
 
   const steps = [

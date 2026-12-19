@@ -11,6 +11,7 @@ const schema = new mongoose.Schema(
     // Pupil
     studentName: { type: String, required: true, maxlength: 80 },
     admissionNo: { type: String, required: true, maxlength: 30 },
+    penNo: { type: String, default: '', maxlength: 20 }, // PEN (UDISE+) number
     motherName: { type: String, required: true, maxlength: 80 },
     fatherName: { type: String, required: true, maxlength: 80 },
     dob: { type: Date, required: true },
@@ -31,15 +32,12 @@ const schema = new mongoose.Schema(
     // Dues, attendance, conduct
     duesPaidUpTo: { type: String, required: true, maxlength: 80 },
     feeConcession: { type: String, required: true, maxlength: 120 },
-    workingDays: { type: Number, required: true, min: 0, max: 366 },
-    daysPresent: { type: Number, required: true, min: 0, max: 366 },
     ncc: { type: String, required: true, maxlength: 120 },
     activities: { type: String, default: '', maxlength: 200 },
     conduct: { type: String, required: true },
 
     // Leaving
     applicationDate: { type: Date, required: true },
-    leavingDate: { type: Date, required: true },
     issueDate: { type: Date, required: true },
     reason: { type: String, required: true, maxlength: 200 },
     remarks: { type: String, default: '', maxlength: 300 },

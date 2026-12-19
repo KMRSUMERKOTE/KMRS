@@ -113,7 +113,8 @@ export async function downloadTcPdf(c) {
   doc.setFontSize(8.5);
   const headLines = [
     school.department,
-    `Affiliated to ${school.board}, Affiliation No. ${school.affiliationNo}`,
+    `Affiliated to ${school.board}, New Delhi`,
+    `Affiliation No.: ${school.affiliationNo}  |  School Code: ${school.schoolCode || '17471'}`,
     school.address.full,
     `Phone: ${school.phone.value}  |  Email: ${school.email.value}  |  ${school.websiteAddress.replace(/^https?:\/\//, '')}`,
   ];
@@ -137,6 +138,7 @@ export async function downloadTcPdf(c) {
   doc.setTextColor(30, 30, 30);
   doc.setFontSize(10);
   doc.text(`TC No.: ${c.tcNo}`, M, y + 18);
+  doc.text(`PEN (UDISE+) No.: ${c.penNo || '-'}`, W / 2, y + 18, { align: 'center' });
   doc.text(`Admission No.: ${c.admissionNo}`, W - M, y + 18, { align: 'right' });
 
   // Table of particulars
@@ -158,13 +160,10 @@ export async function downloadTcPdf(c) {
     ],
     ['Month up to which the pupil has paid school dues', c.duesPaidUpTo],
     ['Any fee concession availed of; if so, the nature of such concession', c.feeConcession],
-    ['Total number of working days', String(c.workingDays)],
-    ['Total number of working days present', String(c.daysPresent)],
     ['Whether NCC Cadet / Boy Scout / Girl Guide (details to be given)', c.ncc],
     ['Games played or extra-curricular activities in which the pupil usually took part', c.activities || 'Nil'],
     ['General conduct', c.conduct],
     ['Date of application for the certificate', fmt(c.applicationDate)],
-    ["Date on which the pupil's name was struck off the rolls", fmt(c.leavingDate)],
     ['Date of issue of certificate', fmt(c.issueDate)],
     ['Reason for leaving the school', c.reason],
     ['Any other remarks', c.remarks || 'Nil'],

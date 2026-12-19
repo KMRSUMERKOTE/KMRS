@@ -105,7 +105,7 @@ export default function App() {
               <Route path="notices" element={<AdminNotices />} />
               <Route path="disclosures" element={<AdminDisclosures />} />
               <Route path="enquiries" element={<AdminEnquiries />} />
-              <Route path="transfer-certificates" element={<AdminTransferCertificates />} /> 
+              <Route path="transfer-certificates" element={<AdminTransferCertificates />} />
             </Route>
           </Route>
 

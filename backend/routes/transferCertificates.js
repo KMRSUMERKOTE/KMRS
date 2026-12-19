@@ -25,10 +25,11 @@ const date = (v, label) => {
   if (!d) throw new HttpError(400, `Enter a valid ${label}.`);
   return d;
 };
-const days = (v, label) => {
-  const n = typeof v === 'string' && v.trim() === '' ? NaN : Number(v);
-  if (!Number.isInteger(n) || n < 0 || n > 366) throw new HttpError(400, `Enter a valid ${label} (0 to 366).`);
-  return n;
+// PEN (UDISE+) number is optional; letters and digits only.
+const penNo = (v) => {
+  const s = str(v, 20);
+  if (s && !/^[A-Za-z0-9]+$/.test(s)) throw new HttpError(400, 'The PEN number can contain only letters and digits.');
+  return s;
 };
 
 // Validates the whole form and returns clean values for the model.
@@ -54,6 +55,7 @@ const parseBody = (b = {}) => {
   const data = {
     studentName: required(b.studentName, "the pupil's name", 80),
     admissionNo: required(b.admissionNo, 'the admission number', 30),
+    penNo: penNo(b.penNo),
     motherName: required(b.motherName, "the mother's name", 80),
     fatherName: required(b.fatherName, "the father's / guardian's name", 80),
     dob: date(b.dob, 'date of birth'),
@@ -72,14 +74,11 @@ const parseBody = (b = {}) => {
 
     duesPaidUpTo: required(b.duesPaidUpTo, 'the month up to which dues are paid', 80),
     feeConcession: required(b.feeConcession, 'fee concession (write "Nil" if none)', 120),
-    workingDays: days(b.workingDays, 'number of working days'),
-    daysPresent: days(b.daysPresent, 'number of days present'),
     ncc: required(b.ncc, 'NCC / Scout / Guide details (write "No" if none)', 120),
     activities: str(b.activities, 200),
     conduct: oneOf(b.conduct, tcConduct, 'conduct'),
 
     applicationDate: date(b.applicationDate, 'date of application'),
-    leavingDate: date(b.leavingDate, 'date of leaving'),
     issueDate: date(b.issueDate, 'date of issue'),
     reason: required(b.reason, 'the reason for leaving', 200),
     remarks: str(b.remarks, 300),
@@ -90,10 +89,8 @@ const parseBody = (b = {}) => {
   if (tcClasses.indexOf(data.admissionClass) > tcClasses.indexOf(data.lastClass)) {
     throw new HttpError(400, 'The last class cannot be lower than the class of admission.');
   }
-  if (data.leavingDate < data.admissionDate) throw new HttpError(400, 'Date of leaving cannot be before the date of admission.');
+  if (data.issueDate < data.admissionDate) throw new HttpError(400, 'Date of issue cannot be before the date of admission.');
   if (data.issueDate < data.applicationDate) throw new HttpError(400, 'Date of issue cannot be before the date of application.');
-  if (data.issueDate < data.leavingDate) throw new HttpError(400, 'Date of issue cannot be before the date of leaving.');
-  if (data.daysPresent > data.workingDays) throw new HttpError(400, 'Days present cannot be more than the working days.');
   return data;
 };
 

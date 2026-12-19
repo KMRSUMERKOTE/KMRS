@@ -19,14 +19,14 @@ const formatDate = (d) => {
 };
 
 const makeBlank = () => ({
-  studentName: '', admissionNo: '', motherName: '', fatherName: '', dob: '',
+  studentName: '', admissionNo: '', penNo: '', motherName: '', fatherName: '', dob: '',
   nationality: 'Indian', category: tcCategories[0],
   admissionDate: '', admissionClass: '', lastClass: '',
   lastExam: '', lastExamResult: tcResults[0], failedBefore: tcFailed[0],
   subjects: [], promotionStatus: tcPromotion[0],
-  duesPaidUpTo: 'All dues cleared', feeConcession: 'Nil', workingDays: '', daysPresent: '',
+  duesPaidUpTo: 'All dues cleared', feeConcession: 'Nil',
   ncc: 'No', activities: '', conduct: tcConduct[2],
-  applicationDate: today(), leavingDate: today(), issueDate: today(),
+  applicationDate: today(), issueDate: today(),
   reason: '', remarks: '',
 });
 
@@ -35,8 +35,7 @@ const fromRecord = (c) => ({
   ...Object.fromEntries(Object.keys(makeBlank()).map((k) => [k, c[k] ?? ''])),
   subjects: c.subjects || [],
   dob: day(c.dob), admissionDate: day(c.admissionDate), applicationDate: day(c.applicationDate),
-  leavingDate: day(c.leavingDate), issueDate: day(c.issueDate),
-  workingDays: String(c.workingDays ?? ''), daysPresent: String(c.daysPresent ?? ''),
+  issueDate: day(c.issueDate),
 });
 
 const REQUIRED = {
@@ -54,7 +53,6 @@ const REQUIRED = {
   feeConcession: 'Enter the fee concession (write "Nil" if none).',
   ncc: 'Enter NCC / Scout / Guide details (write "No" if none).',
   applicationDate: 'Choose the date of application.',
-  leavingDate: 'Choose the date of leaving.',
   issueDate: 'Choose the date of issue.',
   reason: 'Enter the reason for leaving.',
 };
@@ -135,15 +133,9 @@ export default function AdminTransferCertificates() {
 
     if (!er.dob && form.dob >= today()) er.dob = 'Date of birth must be in the past.';
     if (!er.admissionDate && !er.dob && form.admissionDate <= form.dob) er.admissionDate = 'Admission must be after the date of birth.';
-    if (!er.leavingDate && !er.admissionDate && form.leavingDate < form.admissionDate) er.leavingDate = 'Cannot be before the date of admission.';
+    if (!er.issueDate && !er.admissionDate && form.issueDate < form.admissionDate) er.issueDate = 'Cannot be before the date of admission.';
     if (!er.issueDate && !er.applicationDate && form.issueDate < form.applicationDate) er.issueDate = 'Cannot be before the date of application.';
-    if (!er.issueDate && !er.leavingDate && form.issueDate < form.leavingDate) er.issueDate = 'Cannot be before the date of leaving.';
 
-    const wd = Number(form.workingDays);
-    const dp = Number(form.daysPresent);
-    if (form.workingDays === '' || !Number.isInteger(wd) || wd < 0 || wd > 366) er.workingDays = 'Enter a whole number from 0 to 366.';
-    if (form.daysPresent === '' || !Number.isInteger(dp) || dp < 0 || dp > 366) er.daysPresent = 'Enter a whole number from 0 to 366.';
-    else if (!er.workingDays && dp > wd) er.daysPresent = 'Cannot be more than the working days.';
     return er;
   };
 
@@ -258,6 +250,7 @@ export default function AdminTransferCertificates() {
           {heading('1. Pupil details')}
           {text('studentName', "Pupil's full name", { maxLength: 80, required: true })}
           {text('admissionNo', 'Admission number', { maxLength: 30, required: true })}
+          {text('penNo', 'PEN (UDISE+) number (optional)', { maxLength: 20, inputMode: 'numeric' })}
           {text('motherName', "Mother's name", { maxLength: 80, required: true })}
           {text('fatherName', "Father's / Guardian's name", { maxLength: 80, required: true })}
           {text('dob', 'Date of birth (as in Admission Register)', { type: 'date', required: true })}
@@ -296,11 +289,9 @@ export default function AdminTransferCertificates() {
             </>
           )}
 
-          {heading('3. Dues, attendance and conduct')}
+          {heading('3. Dues and conduct')}
           {text('duesPaidUpTo', 'Month up to which school / hostel dues are paid', { maxLength: 80, placeholder: 'e.g. March 2026, or All dues cleared' })}
           {text('feeConcession', 'Fee concession availed (write "Nil" if none)', { maxLength: 120 })}
-          {text('workingDays', 'Total working days', { type: 'number', min: 0, max: 366, inputMode: 'numeric' })}
-          {text('daysPresent', 'Total days present', { type: 'number', min: 0, max: 366, inputMode: 'numeric' })}
           {text('ncc', 'NCC Cadet / Boy Scout / Girl Guide (write "No" if none)', { maxLength: 120 })}
           {select('conduct', 'General conduct', tcConduct)}
           <div className="sm:col-span-2">
@@ -309,7 +300,6 @@ export default function AdminTransferCertificates() {
 
           {heading('4. Leaving the school')}
           {text('applicationDate', 'Date of application for the certificate', { type: 'date', required: true })}
-          {text('leavingDate', "Date the pupil's name was struck off the rolls", { type: 'date', required: true })}
           {text('issueDate', 'Date of issue of the certificate', { type: 'date', required: true })}
           <div className="sm:col-span-2">
             {text('reason', 'Reason for leaving the school', { maxLength: 200, placeholder: 'e.g. Parent\'s request, transfer of guardian, completed Class X' })}
@@ -387,4 +377,3 @@ export default function AdminTransferCertificates() {
     </div>
   );
 }
-//  this is end of the file
